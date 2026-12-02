@@ -1,0 +1,50 @@
+<!doctype html>
+<html lang="en">
+<head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="icon" href="data:,"><title>MarketWorks · How trading works</title><link rel="stylesheet" href="css/styles.css"></head>
+<body>
+<main>
+<canvas id="city" aria-label="Isometric city with twelve trading stations"></canvas>
+<header><div><p class="eyebrow">A FIELD GUIDE TO MARKETS</p><h1>MarketWorks<span>.</span></h1></div>
+<button id="about">About &amp; accuracy</button></header>
+<div id="map-tools" aria-label="Map controls">
+<button id="zoom-in" aria-label="Zoom in">+</button><button id="zoom-out" aria-label="Zoom out">−</button>
+<button id="overview">Overview</button><label><input id="follow" type="checkbox"> Follow</label>
+<label><input id="labels" type="checkbox" checked> Labels</label></div>
+<details id="panel" open>
+<summary>Station guide <span id="progress">0 / 12</span></summary>
+<div class="guide">
+<p class="eyebrow" id="tag">GUIDED JOURNEY</p><h2 id="station">Follow a trade through the city</h2>
+<p id="description">Send an order for shares in a fictional company, then follow it from the marketplace to settlement.</p>
+<progress id="reading" max="1" value="0" hidden aria-label="Reading time remaining"></progress>
+<p id="activity" role="status"></p>
+<div id="prediction" hidden><label for="guess">Will a large market order move past the best quote?</label>
+<select id="guess"><option value="">Make a prediction</option><option value="yes">Yes</option><option value="no">No</option></select></div>
+<dl id="metrics"></dl><canvas id="chart" width="300" height="84" hidden aria-label="Candlesticks calculated from executed trades"></canvas>
+<button id="cancel" hidden>Cancel resting balance</button>
+<label class="jump">Explore station <select id="jump"><option value="">Choose a station</option></select></label>
+<details id="history"><summary>Event history</summary><ol id="events"></ol></details>
+</div></details>
+<nav id="controls" aria-label="Simulation controls"><button id="play">Start journey</button><button id="step">Next station</button>
+<button id="reset">Reset tour</button><label>Speed <select id="speed"><option value="0.5">0.5×</option><option selected value="1">1×</option><option value="2">2×</option><option value="4">4×</option><option value="8">8×</option></select></label>
+<button id="lab">Experiment lab</button></nav>
+</main>
+<dialog id="about-dialog">
+<form method="dialog"><button class="close">Close</button></form>
+<h2>How much of it is real</h2>
+<p><strong>Computed.</strong> The exchange matches by price and time, charges rounded per-fill fees, and produces fills, candles, marked P&amp;L and settlement obligations.</p>
+<p><strong>Simplified.</strong> One long-only equity account, a small seeded order book and immediate gross settlement. Dealer quotes model OTC FX separately.</p>
+<p><strong>Assumed.</strong> Fictional price levels, order sizes, balances, fees and a simulated clock.</p>
+<p><strong>Illustrated.</strong> Buildings, roads and people show where operations belong in the story.</p>
+<p><strong>Limits.</strong> No live orders, exchange queue latency, corporate actions, regulatory margin rules or derivatives execution.</p>
+<p><a href="KNOWLEDGE.md">Curriculum and accuracy ledger</a></p>
+</dialog>
+<dialog id="lab-dialog">
+<form method="dialog"><button class="close">Close</button></form>
+<h2>Experiment lab</h2><p>Change one input and replay the same seed to see what it changes.</p>
+<form id="settings"><div id="fields"></div><button type="submit" class="primary">Apply and reset journey</button></form>
+<details><summary>OTC currency quotes</summary><p>Three fictional EUR/USD dealers quote different prices and sizes for the chosen quantity.</p><div id="dealers"></div></details>
+</dialog>
+<script src="js/iso.js"></script><script src="js/model.js"></script><script src="js/world.js"></script>
+<script src="js/sim.js"></script><script src="js/render.js"></script><script src="js/ui.js"></script><script src="js/main.js"></script>
+</body></html>
