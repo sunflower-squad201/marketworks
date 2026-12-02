@@ -104,12 +104,17 @@
     });
     actors.push({depth:van.x+van.y,draw(c) {
       const color=s.order?.side==='sell'?'#b75249':'#eab050';
-      box(c,{x:van.x-8,y:van.y-5,w:16,d:10,h:3,color:'#252f2f'});
-      box(c,{x:van.x-8,y:van.y-5,w:16,d:10,z:3,h:7,color});
-      box(c,{x:van.x+2,y:van.y-4,w:5,d:8,z:10,h:3,color:'#9ec8c9'});
+      const chassis=(along,len,wid,z,h,paint)=>Iso.orientedBox(c,{
+        x:van.x+along*van.dx,y:van.y+along*van.dy,hx:van.dx,hy:van.dy,
+        len,wid,z,h,color:paint
+      });
+      chassis(0,21,12,1,3,'#263438');
+      chassis(0,21,12,4,5,color);
+      chassis(6,7,10,9,6,'#54848c');
+      chassis(6,8,11,15,1.5,'#e6c17f');
       if(s.order){
         const pages=s.result?Math.min(s.result.fills.length,8):1;
-        for(let i=0;i<pages;i++) box(c,{x:van.x-7,y:van.y-4,w:8,d:7,h:1.2,z:10+i*1.6,color:i%2?'#d4e3d6':'#fff2c9'});
+        for(let i=0;i<pages;i++) chassis(-4,10,9,9+i*1.5,1.2,i%2?'#d4e3d6':'#fff2c9');
       }
     }});
     actors.sort((a,b)=>a.depth-b.depth).forEach(actor=>actor.draw(ctx));

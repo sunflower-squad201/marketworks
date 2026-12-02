@@ -20,5 +20,5 @@
     const [x,y] = points[index];
     return {name, tag, body, color, x, y};
   });
-  window.World = {stations, route: Iso.makeRoute(points)};
+  window.World = {stations, route: Iso.makeRoute([[30,160], ...points])};
 })();

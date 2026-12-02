@@ -98,3 +98,8 @@ header .eyebrow{display:none}
 .queue{display:grid;gap:5px;margin:.6rem 0}
 .queue button{text-align:left;font-size:.875rem;font-variant-numeric:tabular-nums;white-space:normal}
 #workbench .receipt-row+h3{margin-top:1rem}
+.header-actions{display:flex;gap:6px;align-items:center}
+#concepts{background:#f4d598;color:#253b37;border-color:#dcb66b}
+#concept-list details{padding:4px 0;border-top:1px solid #ced6cc}
+#concept-list details p,#concept-list small{margin:4px 16px 12px}
+@media(max-width:480px){header .header-actions button{font-size:.76rem;padding:.35rem}header h1{font-size:1.6rem}}

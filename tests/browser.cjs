@@ -19,16 +19,23 @@ const path = require('node:path');
       page.on('pageerror', error => errors.push(error.message));
       page.on('console', message => {if(message.type()==='error') errors.push(message.text());});
       await page.goto(process.env.MARKETWORKS_URL || pathToFileURL(path.resolve(__dirname,'../index.html')).href);
+      await page.getByRole('button',{name:'Concepts',exact:true}).click();
+      await page.getByText('Liquidity and market depth',{exact:true}).click();
+      await page.getByText(/If sellers offer 3 shares/).waitFor();
+      await page.getByRole('button',{name:'Close',exact:true}).click();
       await page.getByRole('button',{name:'Buy 48 shares'}).click();
       assert.equal(await page.evaluate(()=>Sim.state.parameters.qty),48);
       await page.getByRole('button',{name:'Start journey'}).click();
+      await page.waitForFunction(()=>Sim.state.index===-1 && Sim.state.distance>0);
       await page.waitForFunction(() => Sim.state.index === 0);
       await page.getByRole('button',{name:'Pause',exact:true}).click();
       await page.waitForTimeout(100);
       assert.equal(await page.evaluate(() => Sim.state.index),0);
       for(let i=1;i<12;i++){
         await page.getByRole('button',{name:'Next station'}).click();
+        if(i===1) await page.waitForFunction(()=>Sim.state.index===0 && Sim.state.distance>World.route.cum[1]);
         await page.waitForFunction(index => Sim.state.index===index,i);
+        if(i===1) await page.locator('#speed').selectOption('8');
         if(i===8){
           const bucket=page.getByLabel('Regroup these same trades');
           await bucket.selectOption('60');
@@ -73,7 +80,11 @@ const path = require('node:path');
       assert.deepEqual(result.dimensions,{horizontal:true,controls:true});
       if(process.env.MARKETWORKS_SCREENSHOTS) await page.screenshot({path:path.join(process.env.MARKETWORKS_SCREENSHOTS,name+'.png')});
       await page.getByRole('button',{name:'Reset tour'}).click();
-      for(let i=0;i<12;i++) await page.getByRole('button',{name:'Next station'}).click();
+      await page.locator('#speed').selectOption('8');
+      for(let i=0;i<12;i++) {
+        await page.getByRole('button',{name:'Next station'}).click();
+        await page.waitForFunction(index=>Sim.state.index===index,i);
+      }
       assert.deepEqual(await page.evaluate(()=>Sim.state.result.fills),result.fills);
       await page.getByRole('button',{name:'Experiment lab'}).click();
       await page.getByLabel('Order shares').fill('35');

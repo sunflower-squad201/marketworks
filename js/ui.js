@@ -128,7 +128,7 @@
     const meter=get('reading');
     meter.hidden=!(s.wait>0 && s.playing && inspected<0);
     meter.value=s.readTime?s.wait/s.readTime:0;
-    const key=[s.index,s.active,s.playing,s.finished,s.history.length,inspected,Boolean(s.wait)].join('/');
+    const key=[s.index,s.active,s.playing,s.finished,s.history.length,inspected,Boolean(s.wait),s.stopOnArrival].join('/');
     if(key===last) return;
     last=key;
     const index=inspected<0?s.index:inspected;
@@ -136,9 +136,9 @@
     const lesson=World.stations[index];
     get('progress').textContent=(s.index+1)+' / '+World.stations.length;
     get('play').textContent=s.playing?'Pause':s.finished?'Run again':s.active?'Resume':'Start journey';
-    get('step').disabled=s.finished;
-    get('tag').textContent=lesson?.tag.toUpperCase()??'GUIDED JOURNEY';
-    get('station').textContent=lesson?.name??'What will your shares cost?';
+    get('step').disabled=s.finished || (s.stopOnArrival && s.playing);
+    get('tag').textContent=lesson?.name.toUpperCase()??'GUIDED JOURNEY';
+    get('station').textContent=Concepts[index]?.[0]??'What will your shares cost?';
     get('description').textContent=lesson?.body??'Choose a quantity, then start the journey. Follow your ticket into the exchange and see how the available prices affect your trade.';
     Workbench.show(s,index,reset);
     const rows=[];
@@ -168,6 +168,7 @@
       ? activity+' '+(moved?'The order reached beyond the opening quote.':'The order did not trade beyond the opening quote.')
       : s.playing && s.wait?'Reading stop · '+activity:activity;
     if(s.index===5 && !s.playing) get('activity').textContent='Practice on the lots above, then select Next station to send your ticket to the exchange.';
+    if(s.playing && !s.wait && !s.finished) get('activity').textContent='Cart heading to '+World.stations[s.index+1].name+'…';
     if (inspected>=0) get('activity').textContent='';
     chart(index===8?s.candles:null);
   }

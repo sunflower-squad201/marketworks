@@ -5,7 +5,7 @@
   function reset(parameters, replay = false) {
     if (replay) seen.clear();
     state = {parameters: {...parameters}, index: -1, distance: 0, wait: 0,
-      readTime: 0, playing: false, active: false, finished: false, history: []};
+      readTime: 0, playing: false, active: false, finished: false, stopOnArrival: false, history: []};
     return state;
   }
 
@@ -73,12 +73,14 @@
 
   function arrive() {
     state.index++;
-    state.distance = World.route.cum[state.index];
+    state.distance = World.route.cum[state.index+1];
     state.history.push(operations[state.index](state));
     const body = World.stations[state.index].body;
     state.wait = seen.has(state.index) ? 1.2 : Math.max(13, body.split(/\s+/).length / 3.8 + 4);
     state.readTime = state.wait;
     if(state.index===5 && !seen.has(5)) state.playing=false;
+    if(state.stopOnArrival) state.playing=false;
+    state.stopOnArrival=false;
     seen.add(state.index);
     if (state.index === operations.length - 1) {
       state.finished = true;
@@ -92,7 +94,7 @@
       state.wait = Math.max(0, state.wait - seconds);
       return;
     }
-    const target = World.route.cum[state.index + 1];
+    const target = World.route.cum[state.index + 2];
     state.distance = Math.min(target, state.distance + seconds * 91);
     if (state.distance >= target) arrive();
   }
@@ -100,8 +102,9 @@
   function step() {
     if (state.finished) return;
     state.active = true;
-    state.playing = false;
-    arrive();
+    state.wait = 0;
+    state.stopOnArrival = true;
+    state.playing = true;
   }
 
   function toggle() {

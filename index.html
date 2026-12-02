@@ -6,7 +6,7 @@
 <main>
 <canvas id="city" aria-label="Isometric city with twelve trading stations"></canvas>
 <header><div><p class="eyebrow">Harbor Exchange · Trading simulator</p><h1>MarketWorks<span>.</span></h1></div>
-<button id="about">About &amp; accuracy</button></header>
+<nav class="header-actions"><button id="concepts">Concepts</button><button id="about">About &amp; accuracy</button></nav></header>
 <div id="map-tools" aria-label="Map controls">
 <button id="zoom-in" aria-label="Zoom in">+</button><button id="zoom-out" aria-label="Zoom out">−</button>
 <button id="overview">Overview</button><label><input id="follow" type="checkbox" checked> Follow</label>
@@ -30,6 +30,12 @@
 <button id="reset">Reset tour</button><label>Speed <select id="speed"><option value="0.5">0.5×</option><option selected value="1">1×</option><option value="2">2×</option><option value="4">4×</option><option value="8">8×</option></select></label>
 <button id="lab">Experiment lab</button></nav>
 </main>
+<dialog id="concept-dialog" aria-labelledby="concept-title">
+<form method="dialog"><button class="close">Close</button></form>
+<h2 id="concept-title">Trading concepts</h2>
+<p>Open a concept for its explanation and a worked example.</p>
+<div id="concept-list"></div>
+</dialog>
 <dialog id="about-dialog">
 <form method="dialog"><button class="close">Close</button></form>
 <h2>How much of it is real</h2>
@@ -47,5 +53,5 @@
 <details><summary>OTC currency quotes</summary><p>Three fictional EUR/USD dealers quote different prices and sizes for the chosen quantity.</p><div id="dealers"></div></details>
 </dialog>
 <script src="js/iso.js"></script><script src="js/model.js"></script><script src="js/world.js"></script>
-<script src="js/sim.js"></script><script src="js/landmarks.js"></script><script src="js/workbench.js"></script><script src="js/render.js"></script><script src="js/ui.js"></script><script src="js/main.js"></script>
+<script src="js/sim.js"></script><script src="js/landmarks.js"></script><script src="js/workbench.js"></script><script src="js/render.js"></script><script src="js/concepts.js"></script><script src="js/ui.js"></script><script src="js/main.js"></script>
 </body></html>
