@@ -78,6 +78,7 @@
     const body = World.stations[state.index].body;
     state.wait = seen.has(state.index) ? 1.2 : Math.max(13, body.split(/\s+/).length / 3.8 + 4);
     state.readTime = state.wait;
+    if(state.index===5 && !seen.has(5)) state.playing=false;
     seen.add(state.index);
     if (state.index === operations.length - 1) {
       state.finished = true;

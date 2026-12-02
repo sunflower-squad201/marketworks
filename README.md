@@ -32,3 +32,7 @@ See [knowledge base and accuracy review](KNOWLEDGE.md). Projection helpers come 
 ## Verification
 
 Run `node --test tests/model.test.cjs`. For browser checks, install Playwright and Chromium, then run `NODE_PATH=/path/to/node_modules node tests/browser.cjs`. Set `CHROME_BIN` to use a locally installed Chrome executable. The browser test supports `MARKETWORKS_URL` and `MARKETWORKS_SCREENSHOTS` for a served URL and screenshot output directory.
+
+## Hands-on journey
+
+Choose an order size on the opening ticket. The camera follows the courier through the harbor. The liquidity stacks represent individual resting lots, with one layer per three shares rounded up and a nine-layer display cap. The execution tape gives exact quantities and prices. At Routing Hall, practice matching lots by price and arrival before the exchange executes the original ticket. At settlement, compare an alternate quantity against the same opening book and replay it. The station picker previews other landmarks without advancing the order.

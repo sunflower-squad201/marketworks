@@ -25,21 +25,7 @@
     const bx = x-60;
     const by = y-66;
     const height = [25,40,27,22,71,33,52,32,36,44,35,30][index];
-    addBox(bx,by,58,42,height,color,3,{cols:5,rows:Math.max(1,Math.floor(height/16)),color:'#293e40'});
-    addBox(bx-2,by-2,62,46,3,'#e8dfb4',height+3);
-    addBox(bx+10,by+7,31,22,8,Iso.shade(color,0.82),height+6);
-    if (index === 4 || index === 6) {
-      addBox(bx+18,by+12,16,13,19,color,height+14);
-      addBox(bx+24,by+17,3,3,15,'#425d52',height+33);
-    }
-    if (index === 3 || index === 8) {
-      for(let i=0;i<3;i++){
-        addBox(bx+4+i*17,by+44,13,9,10,i%2?'#d5ac5e':'#a76a4c');
-      }
-    }
-    if (index === 0) {
-      for(let i=0;i<3;i++) addBox(bx+3+i*19,by+44,15,11,8,['#dd9e48','#bb5347','#78a18e'][i]);
-    }
+    objects.push({depth:x+y-75,draw:ctx=>drawLandmark(ctx,station,index,Sim.state)});
     labels.push({index, x:bx+28,y:by+22,z:height+25});
     tree(x+23,y-32,8);
     tree(x+43,y-43,10);
@@ -53,19 +39,35 @@
     tree(x,y,5+hash2(i,2,4)*8);
   }
 
+  // Timber piers, moored boats and cargo cranes along the harbor edge.
+  for(const x of [98,295,490]){
+    addBox(x,10,30,39,4,'#aa805a');
+    for(let j=0;j<5;j++) addBox(x,10+j*7,30,1,1,'#785e4e',4);
+    addBox(x+36,3,45,16,5,'#294956');
+    addBox(x+38,5,40,12,2,'#ddd0a6',5);
+    addBox(x+40,7,12,8,8,'#e8dfca',7);
+    addBox(x+53,7,20,8,5,'#bd7056',7);
+    addBox(x+10,44,6,6,39,'#c9903d');
+    addBox(x+9,20,7,34,4,'#e7ac45',39);
+  }
   function draw(ctx, camera, showLabels, selected) {
     const {width,height,dpr,scale,offsetX,offsetY} = camera;
     ctx.setTransform(dpr,0,0,dpr,0,0);
-    ctx.fillStyle='#deded0';
+    ctx.fillStyle='#73afbd';
     ctx.fillRect(0,0,width,height);
     ctx.setTransform(dpr*scale,0,0,dpr*scale,dpr*offsetX,dpr*offsetY);
-    ground(ctx,21,41,659,600,'#8c9575',-11);
+    for(let i=0;i<190;i++) {
+      const x=-520+hash2(i,7,1)*1600,y=-520+hash2(i,5,1)*1600;
+      ground(ctx,x,y,11+hash2(i,4,3)*28,.8,'#9ac8ce',-11);
+    }
+    ground(ctx,15,36,674,614,'#518a96',-16);
+    ground(ctx,18,38,667,606,'#bc9e78',-8);
     ground(ctx,21,41,659,600,'#acb798');
 
     for(let x=30;x<665;x+=20) {
       for(let y=50;y<635;y+=20) {
         const value=hash2(x,y,5);
-        ground(ctx,x,y,20,20,value>0.5?'#b4bf9f':'#a8b597',0.05);
+        ground(ctx,x,y,20,20,value>0.5?'#aab992':'#a6b68e',0.05);
       }
     }
     for (const {x,y} of World.stations) {
@@ -84,6 +86,12 @@
     const s=Sim.state;
     const van=World.route.at(s.distance);
     const actors=objects.slice();
+    // Painted crossings and curbs identify each loading point.
+    for(const st of World.stations) {
+      for(let stripe=0;stripe<5;stripe++) ground(ctx,st.x-16,st.y-11+stripe*4.5,5,2.1,'#dbcda5',.8);
+    }
+    const stop=World.stations[selected<0?0:selected];
+    ground(ctx,stop.x-66,stop.y-84,86,68,'#e9bd66',.24);
     World.stations.forEach(({x,y,color}, index) => {
       const stride = s.distance / 13 + index;
       const walkX = x - 15 + Math.sin(stride) * 9;
@@ -98,7 +106,11 @@
       const color=s.order?.side==='sell'?'#b75249':'#eab050';
       box(c,{x:van.x-8,y:van.y-5,w:16,d:10,h:3,color:'#252f2f'});
       box(c,{x:van.x-8,y:van.y-5,w:16,d:10,z:3,h:7,color});
-      box(c,{x:van.x+2,y:van.y-4,w:5,d:8,z:10,h:3,color:'#e6e6c6'});
+      box(c,{x:van.x+2,y:van.y-4,w:5,d:8,z:10,h:3,color:'#9ec8c9'});
+      if(s.order){
+        const pages=s.result?Math.min(s.result.fills.length,8):1;
+        for(let i=0;i<pages;i++) box(c,{x:van.x-7,y:van.y-4,w:8,d:7,h:1.2,z:10+i*1.6,color:i%2?'#d4e3d6':'#fff2c9'});
+      }
     }});
     actors.sort((a,b)=>a.depth-b.depth).forEach(actor=>actor.draw(ctx));
 
@@ -133,7 +145,10 @@
     if(s.order) {
       const p=project(van.x,van.y,18);
       const x=p.x*scale+offsetX,y=p.y*scale+offsetY;
-      const caption=s.order.side.toUpperCase()+' '+s.order.qty+' HBR';
+      const count=s.result?s.order.qty-s.result.remaining:s.order.qty;
+      const caption=s.finished?'SETTLED  '+s.account.units+' HBR':
+        s.result?'FILLED  '+count+' / '+s.order.qty:
+        s.order.side.toUpperCase()+'  '+count+' HBR';
       ctx.textAlign='center';
       ctx.font='bold 10px system-ui';
       const w=ctx.measureText(caption).width+10;

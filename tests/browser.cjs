@@ -19,6 +19,8 @@ const path = require('node:path');
       page.on('pageerror', error => errors.push(error.message));
       page.on('console', message => {if(message.type()==='error') errors.push(message.text());});
       await page.goto(process.env.MARKETWORKS_URL || pathToFileURL(path.resolve(__dirname,'../index.html')).href);
+      await page.getByRole('button',{name:'Buy 48 shares'}).click();
+      assert.equal(await page.evaluate(()=>Sim.state.parameters.qty),48);
       await page.getByRole('button',{name:'Start journey'}).click();
       await page.waitForFunction(() => Sim.state.index === 0);
       await page.getByRole('button',{name:'Pause',exact:true}).click();
@@ -27,6 +29,27 @@ const path = require('node:path');
       for(let i=1;i<12;i++){
         await page.getByRole('button',{name:'Next station'}).click();
         await page.waitForFunction(index => Sim.state.index===index,i);
+        if(i===8){
+          const bucket=page.getByLabel('Regroup these same trades');
+          await bucket.selectOption('60');
+          await page.getByText(/1 candle from the same/).waitFor();
+          await bucket.selectOption('5');
+        }
+        if(i===5){
+          const lots=page.locator('.queue button');
+          await lots.first().click();
+          await page.getByText(/Check price first/).waitFor();
+          await lots.last().click();
+          await lots.nth(1).click();
+          await page.getByText(/Practice order filled/).waitFor();
+        }
+        if(i===3){
+          const best=await page.evaluate(()=>Market.quotes(Sim.state.book).asks[0].price);
+          const btn=page.getByRole('button',{name:'₹'+(best/100).toFixed(2),exact:true});
+          await btn.click();
+          await page.getByText(/has first priority/).waitFor();
+          assert(await btn.isDisabled());
+        }
       }
       const result = await page.evaluate(() => {
         const s=Sim.state;

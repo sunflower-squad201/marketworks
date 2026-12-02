@@ -11,6 +11,7 @@
   ];
   let inspected = -1;
   let last = '';
+  let displayedStage;
   const jump = get('jump');
 
   World.stations.forEach((station,index) => jump.add(new Option(station.name,index)));
@@ -28,12 +29,14 @@
 
   function inspect(index) {
     inspected = index;
+    if(index>=0){Sim.state.playing=false;get('follow').checked=true;}
     jump.value = index < 0 ? '' : index;
     last = '';
   }
 
   function reset(parameters, replay) {
     Sim.reset(parameters,replay);
+    for(const [key] of fields) get('settings').elements[key].value=parameters[key];
     inspect(-1);
     get('guess').value='';
   }
@@ -129,13 +132,15 @@
     if(key===last) return;
     last=key;
     const index=inspected<0?s.index:inspected;
+    if(displayedStage!==index){get('panel').scrollTop=0; displayedStage=index;}
     const lesson=World.stations[index];
     get('progress').textContent=(s.index+1)+' / '+World.stations.length;
     get('play').textContent=s.playing?'Pause':s.finished?'Run again':s.active?'Resume':'Start journey';
     get('step').disabled=s.finished;
     get('tag').textContent=lesson?.tag.toUpperCase()??'GUIDED JOURNEY';
-    get('station').textContent=lesson?.name??'Follow a trade through the city';
-    get('description').textContent=lesson?.body??'Send an order for shares in a fictional company, then follow it from the marketplace to settlement.';
+    get('station').textContent=lesson?.name??'What will your shares cost?';
+    get('description').textContent=lesson?.body??'Choose a quantity, then start the journey. Follow your ticket into the exchange and see how the available prices affect your trade.';
+    Workbench.show(s,index,reset);
     const rows=[];
     if(s.order) rows.push(['Order',s.order.side+' '+s.order.qty+' HBR'],['Order type',s.order.kind==='limit'?'Limit '+money(s.order.limit):'Market'],['Status',s.status]);
     if(s.inside) rows.push(['Opening bid / ask',money(s.inside.bid)+' / '+money(s.inside.ask)],['Opening spread',money(s.inside.ask-s.inside.bid)]);
@@ -154,7 +159,7 @@
       li.textContent=(World.stations[i]?World.stations[i].name+' · ':'')+message;
       return li;
     }));
-    get('prediction').hidden=s.index!==5;
+    get('prediction').hidden=s.index!==5 || inspected>=0;
     get('cancel').hidden=!s.result?.rest;
     const guess=get('guess').value;
     const activity=s.history.at(-1)??'';
@@ -162,8 +167,10 @@
     get('activity').textContent=guess && s.result
       ? activity+' '+(moved?'The order reached beyond the opening quote.':'The order did not trade beyond the opening quote.')
       : s.playing && s.wait?'Reading stop · '+activity:activity;
-    chart(s.candles);
+    if(s.index===5 && !s.playing) get('activity').textContent='Practice on the lots above, then select Next station to send your ticket to the exchange.';
+    if (inspected>=0) get('activity').textContent='';
+    chart(index===8?s.candles:null);
   }
 
-  window.UI={get,inspect,update,get selected(){return inspected<0?Sim.state.index:inspected;}};
+  window.UI={get,inspect,update,chart,get browsing(){return inspected>=0;},get selected(){return inspected<0?Sim.state.index:inspected;}};
 })();

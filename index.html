@@ -5,22 +5,23 @@
 <body>
 <main>
 <canvas id="city" aria-label="Isometric city with twelve trading stations"></canvas>
-<header><div><p class="eyebrow">A FIELD GUIDE TO MARKETS</p><h1>MarketWorks<span>.</span></h1></div>
+<header><div><p class="eyebrow">Harbor Exchange · Trading simulator</p><h1>MarketWorks<span>.</span></h1></div>
 <button id="about">About &amp; accuracy</button></header>
 <div id="map-tools" aria-label="Map controls">
 <button id="zoom-in" aria-label="Zoom in">+</button><button id="zoom-out" aria-label="Zoom out">−</button>
-<button id="overview">Overview</button><label><input id="follow" type="checkbox"> Follow</label>
+<button id="overview">Overview</button><label><input id="follow" type="checkbox" checked> Follow</label>
 <label><input id="labels" type="checkbox" checked> Labels</label></div>
 <details id="panel" open>
 <summary>Station guide <span id="progress">0 / 12</span></summary>
 <div class="guide">
 <p class="eyebrow" id="tag">GUIDED JOURNEY</p><h2 id="station">Follow a trade through the city</h2>
 <p id="description">Send an order for shares in a fictional company, then follow it from the marketplace to settlement.</p>
+<section id="workbench" aria-label="Trading activity"></section>
 <progress id="reading" max="1" value="0" hidden aria-label="Reading time remaining"></progress>
 <p id="activity" role="status"></p>
 <div id="prediction" hidden><label for="guess">Will a large market order move past the best quote?</label>
 <select id="guess"><option value="">Make a prediction</option><option value="yes">Yes</option><option value="no">No</option></select></div>
-<dl id="metrics"></dl><canvas id="chart" width="300" height="84" hidden aria-label="Candlesticks calculated from executed trades"></canvas>
+<details><summary>Order details</summary><dl id="metrics"></dl></details><canvas id="chart" width="300" height="84" hidden aria-label="Candlesticks calculated from executed trades"></canvas>
 <button id="cancel" hidden>Cancel resting balance</button>
 <label class="jump">Explore station <select id="jump"><option value="">Choose a station</option></select></label>
 <details id="history"><summary>Event history</summary><ol id="events"></ol></details>
@@ -46,5 +47,5 @@
 <details><summary>OTC currency quotes</summary><p>Three fictional EUR/USD dealers quote different prices and sizes for the chosen quantity.</p><div id="dealers"></div></details>
 </dialog>
 <script src="js/iso.js"></script><script src="js/model.js"></script><script src="js/world.js"></script>
-<script src="js/sim.js"></script><script src="js/render.js"></script><script src="js/ui.js"></script><script src="js/main.js"></script>
+<script src="js/sim.js"></script><script src="js/landmarks.js"></script><script src="js/workbench.js"></script><script src="js/render.js"></script><script src="js/ui.js"></script><script src="js/main.js"></script>
 </body></html>
