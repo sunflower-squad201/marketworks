@@ -2,6 +2,7 @@ const assert = require('node:assert/strict');
 const {chromium} = require('playwright');
 const {pathToFileURL} = require('node:url');
 const path = require('node:path');
+const fs = require('node:fs');
 
 (async () => {
   const browser = await chromium.launch({
@@ -14,16 +15,18 @@ const path = require('node:path');
       ['phone',{width:390,height:844}],
       ['landscape',{width:844,height:390}]
     ]) {
-      const page = await browser.newPage({viewport,deviceScaleFactor:2});
+      const recordVideo=process.env.MARKETWORKS_RECORDINGS?{dir:process.env.MARKETWORKS_RECORDINGS,size:viewport}:undefined;
+      const page = await browser.newPage({viewport,deviceScaleFactor:2,recordVideo});
       const errors = [];
       page.on('pageerror', error => errors.push(error.message));
       page.on('console', message => {if(message.type()==='error') errors.push(message.text());});
       await page.goto(process.env.MARKETWORKS_URL || pathToFileURL(path.resolve(__dirname,'../index.html')).href);
-      await page.getByRole('button',{name:'Concepts',exact:true}).click();
-      await page.getByText('Liquidity and market depth',{exact:true}).click();
-      await page.getByText(/If sellers offer 3 shares/).waitFor();
-      await page.getByRole('button',{name:'Close',exact:true}).click();
-      await page.getByRole('button',{name:'Buy 48 shares'}).click();
+      await page.getByLabel('Browse lessons').selectOption('3');
+      await page.locator('#panel').getByText(/If sellers offer 3 shares/).waitFor();
+      await page.getByLabel('Browse lessons').selectOption('');
+      const selling=name==='phone';
+      if(selling) await page.getByRole('button',{name:'Sell',exact:true}).click();
+      await page.getByRole('button',{name:selling?'Sell 48 shares':'Buy 48 shares'}).click();
       assert.equal(await page.evaluate(()=>Sim.state.parameters.qty),48);
       await page.getByRole('button',{name:'Start journey'}).click();
       await page.waitForFunction(()=>Sim.state.index===-1 && Sim.state.distance>0);
@@ -36,7 +39,28 @@ const path = require('node:path');
         if(i===1) await page.waitForFunction(()=>Sim.state.index===0 && Sim.state.distance>World.route.cum[1]);
         await page.waitForFunction(index => Sim.state.index===index,i);
         if(i===1) await page.locator('#speed').selectOption('8');
+        if(i===6){
+          await page.locator('.party').filter({hasText:selling?'SellerYou':'BuyerYou'}).waitFor();
+          await page.getByRole('button',{name:'View next match'}).click();
+          await page.getByText(/Matched trade · 2 of/).waitFor();
+          if(process.env.MARKETWORKS_SCREENSHOTS){
+            await page.locator('#panel').evaluate(el=>{el.scrollTop=0;});
+            await page.waitForTimeout(550);
+            await page.screenshot({path:path.join(process.env.MARKETWORKS_SCREENSHOTS,'marketworks-'+name+'.png')});
+          }
+        }
         if(i===8){
+          await page.locator('#speed').selectOption('1');
+          await page.getByRole('button',{name:'Replay station action'}).click();
+          await page.waitForFunction(()=>Sim.state.sceneTime>.85);
+          await page.getByRole('button',{name:'Pause',exact:true}).click();
+          const frozen=await page.evaluate(()=>[Sim.state.sceneTime,Sim.state.clock,Sim.state.distance]);
+          await page.waitForTimeout(180);
+          assert.deepEqual(await page.evaluate(()=>[Sim.state.sceneTime,Sim.state.clock,Sim.state.distance]),frozen);
+          await page.getByRole('button',{name:'Resume',exact:true}).click();
+          await page.locator('#speed').selectOption('8');
+          await page.waitForFunction(()=>!Sim.state.playing);
+          assert.equal(await page.evaluate(()=>Math.min(Sim.state.result.fills.length,Math.floor(Sim.state.sceneTime/.8))),await page.evaluate(()=>Sim.state.result.fills.length));
           const bucket=page.getByLabel('Regroup these same trades');
           await bucket.selectOption('60');
           await page.getByText(/1 candle from the same/).waitFor();
@@ -46,12 +70,26 @@ const path = require('node:path');
           const lots=page.locator('.queue button');
           await lots.first().click();
           await page.getByText(/Check price first/).waitFor();
-          await lots.last().click();
+          if(name==='desktop'){
+            await page.waitForTimeout(750);
+            const point=await page.evaluate(()=>new Promise(resolve=>{
+              const original=Render.draw;
+              Render.draw=(ctx,camera,...args)=>{
+                original(ctx,camera,...args);
+                Render.draw=original;
+                const {x,y,w,h}=camera.targets.find(target=>target.lot===Number(document.querySelector('.queue button:last-child').dataset.lot));
+                resolve({x:x+w/2,y:y+h/2});
+              };
+            }));
+            await page.mouse.click(point.x,point.y);
+            await page.getByText(/still needed/).waitFor();
+            assert(await lots.last().isDisabled());
+          }else await lots.last().click();
           await lots.nth(1).click();
           await page.getByText(/Practice order filled/).waitFor();
         }
         if(i===3){
-          const best=await page.evaluate(()=>Market.quotes(Sim.state.book).asks[0].price);
+          const best=await page.evaluate(()=>Market.quotes(Sim.state.book)[Sim.state.parameters.side==='buy'?'asks':'bids'][0].price);
           const btn=page.getByRole('button',{name:'₹'+(best/100).toFixed(2),exact:true});
           await btn.click();
           await page.getByText(/has first priority/).waitFor();
@@ -69,7 +107,7 @@ const path = require('node:path');
       });
       assert.equal(result.history,12);
       const expected = result.fills.reduce((totals, fill) => ({
-        cash:totals.cash-fill.value-fill.fee, units:totals.units+fill.qty
+        cash:totals.cash+(selling?fill.value:-fill.value)-fill.fee, units:totals.units+(selling?-fill.qty:fill.qty)
       }),result.starting);
       assert.deepEqual({cash:result.cash,units:result.units},expected);
       for(const candle of result.candles){
@@ -90,9 +128,25 @@ const path = require('node:path');
       await page.getByLabel('Order shares').fill('35');
       await page.getByRole('button',{name:'Apply and reset journey'}).click();
       assert.equal(await page.evaluate(()=>Sim.state.parameters.qty),35);
+      await page.getByRole('button',{name:'Experiment lab'}).click();
+      await page.getByLabel('Reduce movement').check();
+      await page.getByLabel('Order type',{exact:true}).selectOption('limit');
+      await page.getByLabel('Limit price').fill(selling?'150':'80');
+      await page.getByRole('button',{name:'Apply and reset journey'}).click();
+      for(let i=0;i<=6;i++){
+        await page.getByRole('button',{name:'Next station'}).click();
+        await page.waitForFunction(n=>Sim.state.index===n,i);
+      }
+      await page.getByText('No buyer–seller match',{exact:true}).waitFor();
+      await page.getByRole('button',{name:'Cancel resting balance'}).click();
+      assert.deepEqual(await page.evaluate(()=>[Sim.state.result.fills.length,Sim.state.result.rest,Sim.state.book.some(l=>l.id===Sim.state.order.id)]),[0,false,false]);
+      await page.getByRole('button',{name:'Overview'}).click();
+      assert.equal(await page.getByLabel('Follow',{exact:true}).isChecked(),false);
       assert.deepEqual(errors,[]);
       console.log(name+' passed');
+      const video=page.video();
       await page.close();
+      if(video) fs.renameSync(await video.path(),path.join(process.env.MARKETWORKS_RECORDINGS,'marketworks-'+name+'.webm'));
     }
   } finally {
     await browser.close();

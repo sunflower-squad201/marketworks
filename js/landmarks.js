@@ -10,6 +10,9 @@ window.drawLandmark = function (ctx, station, i, state) {
     Iso.gableRoof(ctx,{x:x+a,y:y+b,w,d,z,h,color});
   const windows = {cols:6,rows:2,color:'#1e4858',dark:'#9dd1d0'};
   block(-5,-5,82,64,2,'#d4c9af');
+  // Stone joints, drainage grates and dock markings give the pads a common scale.
+  for(let k=0;k<7;k++) block(2+k*10,45,.55,12,.15,'#a8a593',2);
+  for(let k=0;k<6;k++) block(60+k*2,49,.9,6,.4,'#747b77',2.2);
   switch(i) {
     case 0: // Open stalls, striped awnings, produce and share certificates
       for(const [a,b,c] of [[0,0,'#247575'],[35,0,'#d57142'],[8,30,'#c4493b']]){
@@ -50,15 +53,23 @@ window.drawLandmark = function (ctx, station, i, state) {
       break;
     case 6: case 10: // Colonnaded exchange and clearing hall
       block(0,0,65,30,33,stone,3,windows);
+      for(let k=0;k<5;k++) block(4+k*12,30,9,1,15,'#576969',5);
       for(let k=0;k<6;k++){drum(5+k*11,40,3,28,stone,6);drum(5+k*11,40,4,3,slate,3);}
+      for(let k=0;k<6;k++) drum(5+k*11,40,4,2,stone,32);
       block(-2,-2,69,49,4,stone,34);
-      roof(-3,-3,71,51,38,15,i===6?'#487e78':slate);
+      const tile=i===6?'#487e78':slate;
+      roof(-3,-3,71,51,38,15,tile);
+      for(let seam=1;seam<9;seam++) roof(-3+seam*8,-3,.8,51,38.4,15,Iso.shade(tile,1.12));
+      block(0,20,65,2,1.8,'#96a99b',53);
       for(let k=0;k<3;k++) block(0,46+k*3,65,4,6-k*2,stone);
       break;
     case 7: case 8:
       block(0,0,61,37,23,'#ba795c',2,windows);
       for(let k=0;k<3;k++) roof(k*20,0,20,37,25,13,'#6c8b93');
       for(let k=0;k<2;k++){drum(57,8+k*16,4,46,copper,3);drum(57,8+k*16,5,4,stone,47);}
+      for(let k=0;k<3;k++) block(2+k*19,37,15,2,14,slate,2);
+      block(-1,36,63,8,2,'#71969a',17);
+      for(let k=0;k<3;k++) block(3+k*27,42,2,2,15,slate,2);
       break;
     case 11:
       block(0,0,57,42,29,slate,2,windows);

@@ -36,3 +36,5 @@ Run `node --test tests/model.test.cjs`. For browser checks, install Playwright a
 ## Hands-on journey
 
 Choose an order size on the opening ticket. The camera follows the courier through the harbor. The liquidity stacks represent individual resting lots, with one layer per three shares rounded up and a nine-layer display cap. The execution tape gives exact quantities and prices. At Routing Hall, practice matching lots by price and arrival before the exchange executes the original ticket. At settlement, compare an alternate quantity against the same opening book and replay it. The station picker previews other landmarks without advancing the order.
+
+The station guide includes the trading concept, its worked example, related lessons and the live buyer–seller interaction. Choose Buy or Sell on the opening ticket. Replay station action repeats the physical mechanism for the current stop. The [animation fidelity ledger and comparative study](MOTION.md) describes how each mechanism relates to the financial model.

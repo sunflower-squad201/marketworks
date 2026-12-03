@@ -20,28 +20,8 @@
     ['Support and resistance','Traders use these terms for areas where they expect buying or selling interest. The available orders can change.','A large bid at ₹100 may absorb several sales. Once its quantity runs out, the next sale can reach a lower bid.'],
     ['Indices and weights','An equity index combines constituent prices using a specified weighting method.','In a two-stock example, a 2% rise in a stock with 25% weight adds about 0.5% to the index if the other stock stays flat.']
   ];
-  const list=document.getElementById('concept-list');
-  function entry(title,body,example,place){
-    const item=document.createElement('details');
-    const summary=document.createElement('summary');
-    summary.textContent=title;
-    const definition=document.createElement('p');
-    definition.textContent=body;
-    const worked=document.createElement('p');
-    worked.textContent=example;
-    item.append(summary,definition,worked);
-    if(place){
-      const caption=document.createElement('small');
-      caption.textContent='Journey stop · '+place;
-      item.append(caption);
-    }
-    list.append(item);
-  }
-  lessons.forEach(([title,example],i)=>entry(title,World.stations[i].body,example,World.stations[i].name));
-  extras.forEach(([title,body,example])=>entry(title,body,example));
-  document.getElementById('concepts').onclick=()=>{
-    Sim.state.playing=false;
-    document.getElementById('concept-dialog').showModal();
-  };
-  window.Concepts=lessons;
+  const relatedStations=[1,0,2,3,9];
+  window.Concepts=lessons.map(([title,example],index)=>({
+    title,example,related:extras.filter((_,i)=>relatedStations[i]===index)
+  }));
 })();

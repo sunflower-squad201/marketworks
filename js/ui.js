@@ -14,12 +14,19 @@
   let displayedStage;
   const jump = get('jump');
 
-  World.stations.forEach((station,index) => jump.add(new Option(station.name,index)));
+  World.stations.forEach((station,index) => jump.add(new Option(Concepts[index].title,index)));
+  const extensions=document.createElement('optgroup');
+  extensions.label='Related concepts';
+  Concepts.forEach((concept,index)=>concept.related.forEach(([title],n)=>{
+    extensions.append(new Option(title,index+'-'+n));
+  }));
+  jump.append(extensions);
   for (const [key, label, min, max, step] of fields) {
     const wrapper = document.createElement('label');
     wrapper.textContent = label;
     const input = document.createElement(Array.isArray(min) ? 'select' : 'input');
     input.name = key;
+    input.setAttribute('aria-label',label);
     if (Array.isArray(min)) min.forEach(value => input.add(new Option(value,value)));
     else Object.assign(input,{type:'number',required:true,min,max,step});
     input.value = Market.defaults[key];
@@ -69,11 +76,24 @@
     Sim.step();
   }
 
+  get('reduced').checked=matchMedia('(prefers-reduced-motion: reduce)').matches;
+  get('replay-action').onclick=()=>{Sim.replay();last='';};
   get('play').onclick=play;
   get('step').onclick=step;
   get('reset').onclick=()=>reset(Sim.state.parameters,true);
   get('cancel').onclick=()=>Sim.cancel();
-  jump.onchange=()=>inspect(jump.value===''?-1:Number(jump.value));
+  jump.onchange=()=>{
+    const choice=jump.value;
+    const [station,related]=choice.split('-');
+    inspect(station===''?-1:Number(station));
+    update();
+    if(related!==undefined){
+      jump.value=choice;
+      const detail=get('related').children[Number(related)];
+      detail.open=true;
+      detail.scrollIntoView({block:'nearest'});
+    }
+  };
   get('guess').onchange=()=>{last='';};
   get('about').onclick=()=>get('about-dialog').showModal();
   get('lab').onclick=()=>{quotes(); get('lab-dialog').showModal();};
@@ -128,18 +148,35 @@
     const meter=get('reading');
     meter.hidden=!(s.wait>0 && s.playing && inspected<0);
     meter.value=s.readTime?s.wait/s.readTime:0;
-    const key=[s.index,s.active,s.playing,s.finished,s.history.length,inspected,Boolean(s.wait),s.stopOnArrival].join('/');
+    const visibleTrades=s.index===8?Math.min(s.result.fills.length,Math.floor(s.sceneTime/.8)):0;
+    const key=[s.index,s.active,s.playing,s.finished,s.history.length,inspected,Boolean(s.wait),s.stopOnArrival,(s.index===6?Workbench.fillIndex:0),visibleTrades,Boolean(s.travelTime),s.parameters.timeframe].join('/');
     if(key===last) return;
     last=key;
     const index=inspected<0?s.index:inspected;
     if(displayedStage!==index){get('panel').scrollTop=0; displayedStage=index;}
-    const lesson=World.stations[index];
-    get('progress').textContent=(s.index+1)+' / '+World.stations.length;
+    const chapter=Math.max(0,index);
+    const concept=Concepts[chapter];
+    const lesson=World.stations[chapter];
+    get('progress').textContent=(chapter+1)+' / '+World.stations.length;
     get('play').textContent=s.playing?'Pause':s.finished?'Run again':s.active?'Resume':'Start journey';
     get('step').disabled=s.finished || (s.stopOnArrival && s.playing);
     get('tag').textContent=lesson?.name.toUpperCase()??'GUIDED JOURNEY';
-    get('station').textContent=Concepts[index]?.[0]??'What will your shares cost?';
-    get('description').textContent=lesson?.body??'Choose a quantity, then start the journey. Follow your ticket into the exchange and see how the available prices affect your trade.';
+    get('station').textContent=concept.title;
+    get('description').textContent=lesson.body;
+    get('worked').textContent=concept.example;
+    if(get('related').dataset.chapter!==String(chapter)){
+      get('related').dataset.chapter=chapter;
+      get('related').replaceChildren(...concept.related.map(([title,body,example])=>{
+        const detail=document.createElement('details');
+        const heading=document.createElement('summary');
+        heading.textContent=title;
+        const definition=document.createElement('p'), worked=document.createElement('p');
+        definition.textContent=body; worked.textContent=example;
+        detail.append(heading,definition,worked);
+        return detail;
+      }));
+    }
+    get('replay-action').hidden=![1,2,5,6,7,8,11].includes(index) || inspected>=0 || s.travelTime>0;
     Workbench.show(s,index,reset);
     const rows=[];
     if(s.order) rows.push(['Order',s.order.side+' '+s.order.qty+' HBR'],['Order type',s.order.kind==='limit'?'Limit '+money(s.order.limit):'Market'],['Status',s.status]);
@@ -170,7 +207,7 @@
     if(s.index===5 && !s.playing) get('activity').textContent='Practice on the lots above, then select Next station to send your ticket to the exchange.';
     if(s.playing && !s.wait && !s.finished) get('activity').textContent='Cart heading to '+World.stations[s.index+1].name+'…';
     if (inspected>=0) get('activity').textContent='';
-    chart(index===8?s.candles:null);
+    chart(index===8 && inspected<0?Market.candles(s.result.fills.slice(0,visibleTrades),s.parameters.timeframe):null);
   }
 
   window.UI={get,inspect,update,chart,get browsing(){return inspected>=0;},get selected(){return inspected<0?Sim.state.index:inspected;}};

@@ -99,7 +99,19 @@ header .eyebrow{display:none}
 .queue button{text-align:left;font-size:.875rem;font-variant-numeric:tabular-nums;white-space:normal}
 #workbench .receipt-row+h3{margin-top:1rem}
 .header-actions{display:flex;gap:6px;align-items:center}
-#concepts{background:#f4d598;color:#253b37;border-color:#dcb66b}
-#concept-list details{padding:4px 0;border-top:1px solid #ced6cc}
-#concept-list details p,#concept-list small{margin:4px 16px 12px}
 @media(max-width:480px){header .header-actions button{font-size:.76rem;padding:.35rem}header h1{font-size:1.6rem}}
+.lesson-picker{margin:0 0 .9rem}
+.worked{margin:.75rem 0;border-left:3px solid #b58540;padding-left:.7rem}
+#related details{border-top:1px solid #bcc9bc}
+#related p{padding:0 .7rem .7rem}
+.trade-flow{margin:.65rem 0;background:#fffdf4;border:1px solid #b7c5bc;border-radius:8px;padding:10px}
+.parties{display:flex;justify-content:space-between}
+.party{display:grid;gap:2px;color:#21584b}
+.party:last-child{text-align:right;color:#89422f}
+.party span{font-size:.8rem}
+.trade-lane{position:relative;text-align:center;margin:.5rem 12px;padding:.15rem 0;border-bottom:2px solid;font-size:.84rem;font-weight:650}
+.cash{color:#825718}
+.shares{color:#245e69}
+.trade-lane::after{content:'';position:absolute;bottom:-5px;border:5px solid transparent}
+.cash::after{right:-7px;border-left-color:currentColor}
+.shares::after{left:-7px;border-right-color:currentColor}

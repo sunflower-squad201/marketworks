@@ -52,14 +52,15 @@ window.Workbench = (() => {
     }
     const card=element('div','','exercise');
     const heading=element('h3','Try the matching engine');
-    const prompt=element('p','Fill a practice market '+s.order.side+' for '+attempt.target+' shares. Tap the lots in execution order. At the same price, the earlier arrival goes first.');
+    const prompt=element('p','Fill a practice market '+s.order.side+' for '+attempt.target+' shares. Tap the lots on the loading pad or choose them below in execution order. At the same price, the earlier arrival goes first.');
     const list=element('div','','queue');
     const feedback=element('p','');
     feedback.setAttribute('role','status');
     function paint(){
       list.replaceChildren();
       for(const [i,lot] of [...lots.entries()].reverse()){
-        const button=element('button',currency(lot.price)+' × '+lot.qty+' shares · arrival '+(lot.time+1));
+        const button=element('button','Lot '+lot.id+' · '+currency(lot.price)+' × '+lot.qty+' shares · arrival '+(lot.time+1));
+        button.dataset.lot=lot.id;
         button.disabled=i<attempt.next || attempt.remaining===0;
         button.onclick=()=>{
           Sim.state.playing=false;
@@ -80,6 +81,58 @@ window.Workbench = (() => {
     card.append(heading,prompt,list,feedback);
     root.append(card);
   }
+  function tradeView(s,index,reset){
+    const buying=s.parameters.side==='buy';
+    const fills=s.result?.fills;
+    if(fills && !fills.length){
+      root.append(element('h3','No buyer–seller match'),element('p',s.status+'. No cash or shares will move for this ticket.'));
+      return;
+    }
+    const n=fillIndex();
+    const f=fills?.[n];
+    const settled=s.finished;
+    const title=f ? (settled?'Settled transfer':'Matched trade')+' · '+(n+1)+' of '+fills.length :
+      s.book?'Waiting for a match':'How your trade works';
+    root.append(element('h3',title));
+    const view=element('div','','trade-flow');
+    const other=f?'Order #'+f.maker:'Counterparty';
+    function party(role,who){
+      const block=element('div','','party');
+      block.append(element('strong',role),element('span',who));
+      return block;
+    }
+    const parties=element('div','','parties');
+    parties.append(party('Buyer',buying?'You':other),party('Seller',buying?other:'You'));
+    view.append(parties);
+    const cash=element('div',f?currency(f.value)+' cash':'Cash','trade-lane cash');
+    const shares=element('div',f?f.qty+' HBR shares':'HBR shares','trade-lane shares');
+    cash.setAttribute('aria-label',cash.textContent+' from buyer to seller');
+    shares.setAttribute('aria-label',shares.textContent+' from seller to buyer');
+    if(settled) view.classList.add('settled');
+    view.append(cash,shares);
+    root.append(view);
+    if(f){
+      root.append(element('p',f.qty+' × '+currency(f.price)+' per share. Your fee is '+currency(f.fee)+
+        '. '+(settled?'The vault has transferred the balances.':'Cash and shares are due at settlement.')));
+      if(fills.length>1){
+        const next=element('button','View next match');
+        next.onclick=()=>{
+          s.playing=false;
+          attempts.set('fill',(n+1)%fills.length);
+          if(index===6) s.sceneTime=Sim.actionDuration();
+          show(s,index,reset);
+        };
+        root.append(next);
+      }
+    }else if(s.book){
+      const q=Market.quotes(s.book);
+      row('Highest buyer bid',currency(q.bids[0].price));
+      row('Lowest seller ask',currency(q.asks[0].price));
+    }else{
+      root.append(element('p',buying?'As the buyer, you pay cash and receive shares if your ticket matches a seller.':'As the seller, you deliver shares and receive cash if your ticket matches a buyer.'));
+    }
+  }
+
   function show(s,index,reset){
     if(run!==s){answers.clear();attempts.clear();run=s;}
     stage=index;
@@ -95,6 +148,14 @@ window.Workbench = (() => {
     const side=p.side==='buy'?'Buy':'Sell';
     if(index<0){
       root.append(element('h3','Build your order'));
+      const direction=element('div','','choices');
+      for(const value of ['buy','sell']){
+        const button=element('button',value==='buy'?'Buy':'Sell');
+        button.setAttribute('aria-pressed',value===p.side);
+        button.onclick=()=>reset({...p,side:value});
+        direction.append(button);
+      }
+      root.append(direction);
       row('Company','Harbor (HBR)');
       const picks=element('div','','choices');
       for(const n of [5,18,48]){
@@ -105,8 +166,10 @@ window.Workbench = (() => {
       }
       root.append(picks);
       row('Ticket',side+' '+p.qty+' · '+p.kind+' order');
+      tradeView(s,index,reset);
       return;
     }
+    if([1,4,6,7,11].includes(index)) tradeView(s,index,reset);
     if(index===0){
       row('Cash in your wallet',currency(s.account.cash));
       row('Shares you own',s.account.units+' HBR');
@@ -196,5 +259,12 @@ window.Workbench = (() => {
       }
     }
   }
-  return {show};
+  function fillIndex(){
+    if(run?.index===6 && run.sceneTime<Sim.actionDuration()){
+      return Math.min(Math.floor(run.sceneTime/.8),Math.max(0,run.result.fills.length-1));
+    }
+    return attempts.get('fill')||0;
+  }
+  return {show,get fillIndex(){return fillIndex();},get practice(){return attempts.get('match');}};
+
 })();

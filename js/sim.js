@@ -4,7 +4,7 @@
 
   function reset(parameters, replay = false) {
     if (replay) seen.clear();
-    state = {parameters: {...parameters}, index: -1, distance: 0, wait: 0,
+    state = {parameters: {...parameters}, index: -1, distance: 0, wait: 0, travelTime: 0, sceneTime: 0, clock: 0, replayAction: false,
       readTime: 0, playing: false, active: false, finished: false, stopOnArrival: false, history: []};
     return state;
   }
@@ -41,6 +41,7 @@
       return 'Sent the instruction to the Harbor order book.';
     },
     s => {
+      s.openingBook = s.book.map(lot=>({...lot}));
       s.result = Market.execute(s.book, s.order, s.account, s.parameters.fee);
       s.status = s.result.status;
       return s.status + ' · ' + s.result.fills.length + ' executions.';
@@ -73,29 +74,60 @@
 
   function arrive() {
     state.index++;
+    state.sceneTime=0;
+    state.travelTime=0;
     state.distance = World.route.cum[state.index+1];
     state.history.push(operations[state.index](state));
-    const body = World.stations[state.index].body;
+    const body = World.stations[state.index].body+' '+Concepts[state.index].example;
     state.wait = seen.has(state.index) ? 1.2 : Math.max(13, body.split(/\s+/).length / 3.8 + 4);
+    state.wait=Math.max(state.wait,actionDuration());
     state.readTime = state.wait;
     if(state.index===5 && !seen.has(5)) state.playing=false;
-    if(state.stopOnArrival) state.playing=false;
+    const stepped=state.stopOnArrival;
+    if(stepped){
+      state.playing=false;
+      state.sceneTime=actionDuration();
+    }
     state.stopOnArrival=false;
     seen.add(state.index);
     if (state.index === operations.length - 1) {
       state.finished = true;
-      state.playing = false;
+      state.replayAction=!stepped;
+      state.playing=!stepped;
     }
+  }
+
+  function actionDuration() {
+    const fills=state.result?.fills.length || 0;
+    return [6,7,8].includes(state.index)?Math.max(2, fills*.8+1.2):2.6;
+  }
+
+  function replay() {
+    if(state.index<0) return;
+    state.sceneTime=0;
+    state.wait=Math.max(actionDuration(),state.wait);
+    state.playing=true;
+    state.replayAction=true;
   }
 
   function tick(seconds) {
     if (!state.playing) return;
-    if (state.wait > 0) {
+    state.clock+=seconds;
+    if(state.replayAction || state.wait>0){
+      state.sceneTime=Math.min(actionDuration(),state.sceneTime+seconds);
+      if(state.replayAction && state.sceneTime>=actionDuration()){
+        state.replayAction=false;
+        state.playing=false;
+      }
       state.wait = Math.max(0, state.wait - seconds);
       return;
     }
     const target = World.route.cum[state.index + 2];
-    state.distance = Math.min(target, state.distance + seconds * 91);
+    const start=World.route.cum[state.index+1];
+    const duration=(target-start)/96;
+    state.travelTime=Math.min(duration,state.travelTime+seconds);
+    const t=state.travelTime/duration;
+    state.distance=start+(target-start)*t*t*(3-2*t);
     if (state.distance >= target) arrive();
   }
 
@@ -103,12 +135,14 @@
     if (state.finished) return;
     state.active = true;
     state.wait = 0;
+    state.replayAction=false;
+    state.sceneTime=actionDuration();
     state.stopOnArrival = true;
     state.playing = true;
   }
 
   function toggle() {
-    if (state.finished) reset(state.parameters);
+    if (state.finished && !state.replayAction) reset(state.parameters);
     state.active = true;
     state.playing = !state.playing;
   }
@@ -116,11 +150,12 @@
   function cancel() {
     if (state.result?.rest && Market.cancel(state.book, state.order.id)) {
       state.result.rest = false;
+      state.cancelClock=state.clock;
       state.status = 'Resting balance cancelled';
       state.history.push(state.status);
     }
   }
 
-  window.Sim = {reset, tick, step, toggle, cancel, get state() { return state; }};
+  window.Sim = {reset, tick, step, toggle, cancel,replay,actionDuration, get state() { return state; }};
   reset(Market.defaults);
 })();

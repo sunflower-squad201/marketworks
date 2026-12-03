@@ -28,7 +28,7 @@ jobs:
       - uses: actions/configure-pages@v5
       - run: |
           mkdir public
-          cp -r index.html css js KNOWLEDGE.md public/
+          cp -r index.html css js KNOWLEDGE.md MOTION.md public/
       - uses: actions/upload-pages-artifact@v3
         with:
           path: public

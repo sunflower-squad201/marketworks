@@ -34,3 +34,15 @@ test('deterministic depth, quote pressure, and separate dealer capacity', () => 
   assert.notDeepEqual(Market.book({...p, pressure: 70}), Market.book(p));
   assert(Market.dealerQuotes(p.seed, 100).every(quote => !quote.available));
 });
+
+test('selling more than the owned units preserves cash, inventory and the unfilled balance', () => {
+  const book=[{id:4,side:'buy',price:9990,qty:12,time:1}];
+  const before={cash:30000,units:3};
+  const result=Market.execute(book,{side:'sell',qty:5,kind:'market',time:10},before,10);
+  assert.equal(result.remaining,2);
+  assert.equal(result.units,0);
+  assert.equal(result.cash,30000+29970-30);
+  assert.equal(result.fills[0].maker,4);
+  assert.equal(book[0].qty,9);
+  assert.deepEqual(before,{cash:30000,units:3});
+});

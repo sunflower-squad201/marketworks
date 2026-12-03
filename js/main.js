@@ -36,7 +36,15 @@
     const dx=event.clientX-drag.x,dy=event.clientY-drag.y;
     if(Math.hypot(dx,dy)>5) drag.moved=true;
     if(!drag.moved) return;
-    get('follow').checked=false;
+    if(get('follow').checked){
+      const bounds=camera.free;
+      if(bounds){
+        camera.zoom=camera.scale/bounds.fit;
+        drag.panX=camera.offsetX-bounds.x+bounds.center.x*camera.scale;
+        drag.panY=camera.offsetY-bounds.y+bounds.center.y*camera.scale;
+      }
+      get('follow').checked=false;
+    }
     panX=drag.panX+dx;
     panY=drag.panY+dy;
   });
@@ -44,7 +52,9 @@
     if(event.pointerId!==drag?.id) return;
     if(!drag.moved){
       const hit=camera.targets.find(r=>event.clientX>=r.x&&event.clientX<=r.x+r.w&&event.clientY>=r.y&&event.clientY<=r.y+r.h);
-      if(hit){ UI.inspect(hit.index); get('panel').open=true; }
+      if(hit?.lot){
+        document.querySelector('.queue button[data-lot="'+hit.lot+'"]')?.click();
+      }else if(hit){ UI.inspect(hit.index); get('panel').open=true; }
     }
     drag=null;
   });
@@ -70,16 +80,18 @@
     const fit=Math.min(drawWidth/39500,(bottom-top)/20500);
     const scale=(following?Math.max(.069,fit*3.9):fit)*camera.zoom;
     const center=Iso.project(350,338,0);
+    camera.free={fit,x:drawWidth/2,y:(top+bottom)/2,center};
     const car=World.route.at(Sim.state.distance);
     const station=World.stations[UI.selected];
     const location=UI.browsing && station ? station : car;
     const focus=following?Iso.project(location.x-14,location.y-30,6):center;
     const targetX=drawWidth/2-focus.x*scale+(following?0:panX);
     const targetY=(top+bottom)/2-focus.y*scale+(following?0:panY);
-    const ease=following && camera.width?1-Math.pow(.004,dt):1;
+    const reduced=get('reduced').checked;
+    const ease=!reduced && following && camera.width?1-Math.pow(.004,dt):1;
     camera.offsetX+=(targetX-camera.offsetX)*ease;
     camera.offsetY+=(targetY-camera.offsetY)*ease;
-    Object.assign(camera,{width,height,dpr,scale});
+    Object.assign(camera,{width,height,dpr,scale,reduced});
     Render.draw(ctx,camera,get('labels').checked,UI.selected);
   }
   requestAnimationFrame(frame);
