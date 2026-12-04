@@ -114,18 +114,24 @@ const fs = require('node:fs');
           await lots.first().click();
           await page.getByText(/Check price first/).waitFor();
           if(name==='desktop'){
-            await page.waitForTimeout(750);
+            // The camera can still be settling on slower devices. Sample the painted target.
             const point=await page.evaluate(()=>new Promise(resolve=>{
               const original=Render.draw;
+              let previous;
+              let stableFrames = 0;
               Render.draw=(ctx,camera,...args)=>{
                 original(ctx,camera,...args);
-                Render.draw=original;
                 const {x,y,w,h}=camera.targets.find(target=>target.lot===Number(document.querySelector('.queue button:last-child').dataset.lot));
-                resolve({x:x+w/2,y:y+h/2});
+                stableFrames = previous && Math.hypot(x - previous.x, y - previous.y) < 0.1 ? stableFrames + 1 : 0;
+                previous = {x, y};
+                if (stableFrames >= 4) {
+                  Render.draw = original;
+                  resolve({x:x+w/2,y:y+h/2});
+                }
               };
             }));
             await page.mouse.click(point.x,point.y);
-            await page.getByText(/still needed/).waitFor();
+            await page.getByText(/^Matched .*still needed/).waitFor();
             assert(await lots.last().isDisabled());
           }else await lots.last().click();
           await lots.nth(1).click();

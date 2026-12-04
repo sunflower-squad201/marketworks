@@ -1,6 +1,8 @@
 # MarketWorks remake report
 
-**Status — release candidate verified locally.**
+**REMAKE COMPLETE**
+
+The public simulator passed its desktop, phone and landscape browser checks on 4 December 2026. This status records the project’s acceptance checks. The upstream design skill supplies review guidance.
 
 ## Learning experience
 
@@ -25,3 +27,5 @@ Applied the [Emil design-engineering skill](https://github.com/emilkowalski/skil
 * Seven Node tests cover arithmetic fixtures, coverage, reading dependencies and the exchange model. The readable field guide must match the source that powers the interface.
 * Chrome exercises every lesson check on desktop. Desktop, phone and landscape flows cover guided travel, buying and selling across the suite, matching priority, candles, settlement, replay and cancellation. Mobile layouts use viewport emulation.
 * Historical observations were checked against the original NSE daily index and cash-equity files. Cases are educational and conditional. The simulator uses fictional counterparties and immediate gross settlement. Accuracy review used independent references and recalculations by the implementer.
+
+The [Pages deployment](https://github.com/sunflower-squad201/marketworks/actions/runs/47307076033) published implementation `1811acf`. The served HTML, scripts, stylesheet, field guide and audit matched the reviewed local files byte for byte. During public verification a click test raced the moving camera. The revised check waits for a stationary target and requires the corresponding match receipt. The complete public suite then passed on all three viewports.
