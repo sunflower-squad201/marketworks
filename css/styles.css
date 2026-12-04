@@ -115,3 +115,64 @@ header .eyebrow{display:none}
 .trade-lane::after{content:'';position:absolute;bottom:-5px;border:5px solid transparent}
 .cash::after{right:-7px;border-left-color:currentColor}
 .shares::after{left:-7px;border-right-color:currentColor}
+
+/* A reading rail alongside the working exchange. */
+#panel {background:#faf8f0}
+#panel > summary {background:#f2f1e6}
+.guide {padding:1rem 1.15rem 1.2rem}
+.guide-switch,.case-choices,.answer-row {display:flex;align-items:center;gap:.35rem;flex-wrap:wrap}
+.guide-switch {margin:.8rem 0 1rem;border-bottom:1px solid #c4c6b7;gap:.9rem}
+.guide-switch button {background:transparent;border:0;border-bottom:3px solid transparent;border-radius:0;color:#53655f;padding:.5rem .1rem}
+.guide-switch button[aria-pressed=true] {color:#173e3c;border-bottom-color:#246359}
+#study-view p,.case-context,.case-study p,.knowledge-check p {line-height:1.56;font-size:.96rem}
+#mechanism {margin:.85rem 0}
+#study-view summary {padding:.65rem 0;font-size:.88rem}
+#study-view details {border-top:1px solid #d0d0bf}
+#study-view details p {margin:0 0 .8rem}
+#study-view .worked {padding:.55rem .75rem;background:#f3efde}
+.study-action {margin:.6rem 0;background:#21534e;color:white;border-color:#21534e}
+.study-action:hover {background:#2b655b}
+.reading-links {margin:.85rem 0}
+.reading-links h3,.case-study h3,.knowledge-check h3 {font-size:.94rem;margin:0 0 .5rem}
+.reading-links button {background:transparent;border:0;color:#275f56;padding:.28rem .7rem .28rem 0;text-align:left;text-decoration:underline;text-underline-offset:3px;white-space:normal;font-weight:500;font-size:.87rem}
+#evidence li {margin:.5rem 0;font-size:.86rem}
+#evidence ul {padding-left:1.2rem;margin:.3rem 0 .8rem}
+.register,.market-print,.case-study {margin:1rem 0;padding:.9rem;background:#e9eee4;border:1px solid #bfcbbd;border-radius:6px}
+.register figcaption,.market-print figcaption {font-weight:720;color:#23473e;font-size:.92rem}
+.register figcaption {display:flex;align-items:baseline;justify-content:space-between}
+.register figcaption strong,.case-reading output {font:600 1.65rem Georgia,serif;color:#19463c;font-variant-numeric:tabular-nums}
+.register p {font-size:.83rem!important}
+.register-track,.case-track {height:10px;position:relative;background:#c7d0c1;overflow:hidden}
+.register-track {margin:.6rem 0 .85rem}
+.register-track i,.case-track i {display:block;height:100%;background:#2b6759}
+.case-choices button {font-variant-numeric:tabular-nums;font-size:.84rem}
+.case-choices [aria-pressed=true] {background:#254f46;color:white;border-color:#254f46}
+.case-reading {margin:1rem 0 .45rem;display:flex;gap:.75rem;align-items:baseline;justify-content:space-between}
+.case-reading span {font-size:.85rem}
+.case-reading output {white-space:nowrap}
+.case-track {margin-bottom:.75rem}
+.case-track i,.case-track span {position:absolute}
+.case-track span {height:100%;width:1px;background:#384d44}
+.case-track i.negative {background:#964532}
+.knowledge-check {border-top:1px solid #c4c7b8;padding-top:1rem}
+.knowledge-check label {font-size:.95rem;line-height:1.5}
+.answer-row {margin:.6rem 0}
+.answer-row input {width:7rem}
+.knowledge-check p {color:#235447;font-weight:600}
+.index-plot {height:104px;position:relative;margin:1rem 0 1.25rem}
+.observed-candle {position:absolute;left:24px;height:100%;width:2px;background:#964532}
+.observed-candle i {display:block;position:relative;left:-9px;width:20px;background:#964532}
+.index-plot span {position:absolute;left:56px;right:0;border-top:1px dotted #8b9e90;font-size:.76rem;line-height:1.2}
+.market-print small {color:#495d53}
+@media(min-width:1000px){#panel {width:clamp(365px,32vw,510px);max-height:calc(100% - 98px)}.guide{padding:1rem 1.35rem 1.25rem}}
+@media(prefers-reduced-motion:no-preference){.case-track i {transition:left 150ms ease-out,width 150ms ease-out}.register-track i {transition:width 180ms ease-out}}
+body:has(#reduced:checked) .case-track i,body:has(#reduced:checked) .register-track i {transition:none}
+[hidden]{display:none!important}
+.register .cash-flow {margin-top:.65rem;padding-top:.55rem;border-top:1px solid #c2cebc;color:#27473c;min-height:2.6em}
+@media(max-width:740px) and (min-height:541px) {
+  #panel[data-view=lesson],#panel[data-view=practice] {max-height:54dvh}
+}
+.market-print .case-choices {margin:.65rem 0}
+.tape-prices {display:flex;list-style:none;gap:5px;padding:0;margin:.65rem 0}
+.tape-prices li {background:#fcfbf3;border:1px solid #b7c5b9;border-radius:3px;padding:.4rem;text-align:center;flex:1;font-variant-numeric:tabular-nums}
+.market-print p {margin:.5rem 0}

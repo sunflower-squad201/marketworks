@@ -14,13 +14,45 @@
   let displayedStage;
   const jump = get('jump');
 
-  World.stations.forEach((station,index) => jump.add(new Option(Concepts[index].title,index)));
-  const extensions=document.createElement('optgroup');
-  extensions.label='Related concepts';
-  Concepts.forEach((concept,index)=>concept.related.forEach(([title],n)=>{
-    extensions.append(new Option(title,index+'-'+n));
-  }));
-  jump.append(extensions);
+  let selection;
+  const readingOrder = Curriculum.chapters.flatMap(([, ids]) => ids);
+  const core = World.stations.map((_, index) => Curriculum.lessons.find(item => item.station === index));
+  for (const [name, ids] of Curriculum.chapters) {
+    const group = document.createElement('optgroup');
+    group.label = name;
+    for (const id of ids) {
+      const item = Curriculum.lessons.find(lesson => lesson.id === id);
+      group.append(new Option(item.title, item === core[item.station] ? String(item.station) : item.id));
+    }
+    jump.append(group);
+  }
+
+  let guideView = 'lesson';
+  function setView(next) {
+    guideView = next;
+    get('panel').dataset.view = next;
+    get('study-view').hidden = next !== 'lesson';
+    get('practice-view').hidden = next !== 'practice';
+    get('order-view').hidden = next !== 'order';
+    for (const button of document.querySelectorAll('[data-view]')) {
+      button.setAttribute('aria-pressed', String(next === button.dataset.view));
+    }
+  }
+
+  for (const button of document.querySelectorAll('[data-view]')) {
+    button.onclick = () => {
+      if (button.dataset.view !== 'order') Sim.state.playing = false;
+      if (button.dataset.view === 'order' && inspected >= 0) inspect(-1);
+      setView(button.dataset.view);
+    };
+  }
+  get('try-lesson').onclick = () => {
+    Sim.state.playing = false;
+    setView('practice');
+    get('panel').scrollTop = 0;
+    get('practice-view').querySelector('button').focus({preventScroll:true});
+  };
+
   for (const [key, label, min, max, step] of fields) {
     const wrapper = document.createElement('label');
     wrapper.textContent = label;
@@ -36,6 +68,8 @@
 
   function inspect(index) {
     inspected = index;
+    selection = undefined;
+    if (index >= 0) setView('lesson');
     if(index>=0){Sim.state.playing=false;get('follow').checked=true;}
     jump.value = index < 0 ? '' : index;
     last = '';
@@ -68,11 +102,13 @@
   function play() {
     if (Sim.state.finished) get('guess').value='';
     inspect(-1);
+    setView('order');
     Sim.toggle();
   }
 
   function step() {
     inspect(-1);
+    setView('order');
     Sim.step();
   }
 
@@ -82,18 +118,26 @@
   get('step').onclick=step;
   get('reset').onclick=()=>reset(Sim.state.parameters,true);
   get('cancel').onclick=()=>Sim.cancel();
-  jump.onchange=()=>{
-    const choice=jump.value;
-    const [station,related]=choice.split('-');
-    inspect(station===''?-1:Number(station));
+  function selectLesson(item) {
+    inspect(item.station);
+    selection = item;
+    jump.value = item === core[item.station] ? String(item.station) : item.id;
     update();
-    if(related!==undefined){
-      jump.value=choice;
-      const detail=get('related').children[Number(related)];
-      detail.open=true;
-      detail.scrollIntoView({block:'nearest'});
+    get('panel').scrollTop = 0;
+  }
+  jump.onchange = () => {
+    if (jump.value === '') {
+      inspect(-1);
+      setView('order');
+    } else {
+      selectLesson(core[jump.value] || Curriculum.lessons.find(item => item.id === jump.value));
     }
   };
+  function openLinkedLesson() {
+    const item = Curriculum.lessons.find(lesson => location.hash === '#lesson-' + lesson.id);
+    if (item) selectLesson(item);
+  }
+  window.addEventListener('hashchange', openLinkedLesson);
   get('guess').onchange=()=>{last='';};
   get('about').onclick=()=>get('about-dialog').showModal();
   get('lab').onclick=()=>{quotes(); get('lab-dialog').showModal();};
@@ -155,27 +199,15 @@
     const index=inspected<0?s.index:inspected;
     if(displayedStage!==index){get('panel').scrollTop=0; displayedStage=index;}
     const chapter=Math.max(0,index);
-    const concept=Concepts[chapter];
+    const concept=selection || core[chapter];
     const lesson=World.stations[chapter];
-    get('progress').textContent=(chapter+1)+' / '+World.stations.length;
+    get('progress').textContent=(readingOrder.indexOf(concept.id)+1)+' / '+readingOrder.length;
     get('play').textContent=s.playing?'Pause':s.finished?'Run again':s.active?'Resume':'Start journey';
     get('step').disabled=s.finished || (s.stopOnArrival && s.playing);
     get('tag').textContent=lesson?.name.toUpperCase()??'GUIDED JOURNEY';
     get('station').textContent=concept.title;
-    get('description').textContent=lesson.body;
-    get('worked').textContent=concept.example;
-    if(get('related').dataset.chapter!==String(chapter)){
-      get('related').dataset.chapter=chapter;
-      get('related').replaceChildren(...concept.related.map(([title,body,example])=>{
-        const detail=document.createElement('details');
-        const heading=document.createElement('summary');
-        heading.textContent=title;
-        const definition=document.createElement('p'), worked=document.createElement('p');
-        definition.textContent=body; worked.textContent=example;
-        detail.append(heading,definition,worked);
-        return detail;
-      }));
-    }
+    Study.show(concept, selectLesson);
+    get('order-lesson').textContent = concept.body;
     get('replay-action').hidden=![1,2,5,6,7,8,11].includes(index) || inspected>=0 || s.travelTime>0;
     Workbench.show(s,index,reset);
     const rows=[];
@@ -210,5 +242,6 @@
     chart(index===8 && inspected<0?Market.candles(s.result.fills.slice(0,visibleTrades),s.parameters.timeframe):null);
   }
 
-  window.UI={get,inspect,update,chart,get browsing(){return inspected>=0;},get selected(){return inspected<0?Sim.state.index:inspected;}};
+  window.UI={get,inspect,update,chart,get guideView(){return guideView;},get browsing(){return inspected>=0;},get selected(){return inspected<0?Sim.state.index:inspected;}};
+  openLinkedLesson();
 })();

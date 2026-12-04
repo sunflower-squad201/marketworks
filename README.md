@@ -27,14 +27,14 @@ Start the journey to follow the order automatically. Space pauses or resumes, S 
 - **Illustrated** — City geometry, pedestrians, buildings and the vehicle are visual aids. The vehicle carries the live simulated instruction.
 - **Limits** — No live trades, inter-venue routing, exchange latency, regulatory margin, tax, clearing default waterfall or derivatives execution. FX quotes are indicative in this lesson. The city does not forecast prices.
 
-See [knowledge base and accuracy review](KNOWLEDGE.md). Projection helpers come from [Learnscape](https://github.com/LaurentiuGabriel/learnscape) under the included upstream MIT license. MarketWorks scene, narration and exchange model are original.
+The [field guide](KNOWLEDGE.md) follows 33 lessons across five chapters. [The curriculum audit](CURRICULUM-AUDIT.md) compares the earlier guide, mentor sessions and Varsity chapters. Edit the lessons in `js/concepts.js` and run `node scripts/knowledge.cjs` to refresh the reference. Projection helpers come from [Learnscape](https://github.com/LaurentiuGabriel/learnscape) under the included upstream MIT license. MarketWorks scene, narration and exchange model are original.
 
 ## Verification
 
-Run `node --test tests/model.test.cjs`. For browser checks, install Playwright and Chromium, then run `NODE_PATH=/path/to/node_modules node tests/browser.cjs`. Set `CHROME_BIN` to use a locally installed Chrome executable. The browser test supports `MARKETWORKS_URL` and `MARKETWORKS_SCREENSHOTS` for a served URL and screenshot output directory.
+Run `node --test tests/*.test.cjs`. For browser checks, install Playwright and Chromium, then run `NODE_PATH=/path/to/node_modules node tests/browser.cjs`. Set `CHROME_BIN` to use a locally installed Chrome executable. The browser test supports `MARKETWORKS_URL` and `MARKETWORKS_SCREENSHOTS` for a served URL and screenshot output directory.
 
 ## Hands-on journey
 
-Choose an order size on the opening ticket. The camera follows the courier through the harbor. The liquidity stacks represent individual resting lots, with one layer per three shares rounded up and a nine-layer display cap. The execution tape gives exact quantities and prices. At Routing Hall, practice matching lots by price and arrival before the exchange executes the original ticket. At settlement, compare an alternate quantity against the same opening book and replay it. The station picker previews other landmarks without advancing the order.
+Open **Your order** to choose a side and quantity. The camera follows the courier through the harbor. The liquidity stacks represent individual resting lots, with one layer per three shares rounded up and a nine-layer display cap. The execution tape gives exact quantities and prices. At Routing Hall, practice matching lots by price and arrival before the exchange executes the original ticket. At settlement, compare an alternate quantity against the same opening book and replay it. The station picker previews other landmarks without advancing the order.
 
 The station guide includes the trading concept, its worked example, related lessons and the live buyer–seller interaction. Choose Buy or Sell on the opening ticket. Replay station action repeats the physical mechanism for the current stop. The [animation fidelity ledger and comparative study](MOTION.md) describes how each mechanism relates to the financial model.

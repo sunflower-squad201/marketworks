@@ -84,7 +84,9 @@
     const car=World.route.at(Sim.state.distance);
     const station=World.stations[UI.selected];
     const location=UI.browsing && station ? station : car;
-    const focus=following?Iso.project(location.x-14,location.y-30,6):center;
+    // Frame the ticket and its destination together as the learner enters the harbor.
+    const lead = !UI.browsing && Sim.state.index < 0 ? (1 - Sim.state.distance / World.route.cum[1]) : 0;
+    const focus=following?Iso.project(location.x-14+lead*(narrow?35:58),location.y-30+lead*8,6):center;
     const targetX=drawWidth/2-focus.x*scale+(following?0:panX);
     const targetY=(top+bottom)/2-focus.y*scale+(following?0:panY);
     const reduced=get('reduced').checked;

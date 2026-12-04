@@ -21,6 +21,49 @@ const fs = require('node:fs');
       page.on('pageerror', error => errors.push(error.message));
       page.on('console', message => {if(message.type()==='error') errors.push(message.text());});
       await page.goto(process.env.MARKETWORKS_URL || pathToFileURL(path.resolve(__dirname,'../index.html')).href);
+      if (name === 'desktop') {
+        const route = page.url();
+        await page.goto(route + '#lesson-path');
+        await page.getByRole('button', {name:'Next print'}).click();
+        await page.getByText(/Target crossed first/).waitFor();
+        await page.getByRole('button', {name:'Low first'}).click();
+        await page.getByRole('button', {name:'Next print'}).click();
+        await page.getByText(/Stop crossed first/).waitFor();
+        const course = await page.evaluate(() => {
+          return Curriculum.lessons.map(item => ({
+            title:item.title, answer:item.answer, option:Array.from(document.querySelector('#jump').options).find(opt=>opt.text===item.title).value
+          }));
+        });
+        for (const item of course) {
+          await page.getByLabel('Browse lessons').selectOption(item.option);
+          await page.getByRole('heading', {name:item.title,exact:true}).waitFor();
+          await page.getByRole('button', {name:'Practice',exact:true}).click();
+          await page.locator('#case-answer').fill(String(item.answer));
+          await page.getByRole('button', {name:'Check answer'}).click();
+          await page.locator('.knowledge-check [role=status]').filter({hasText:/^Correct/}).waitFor();
+        }
+        await page.goto(route);
+        await page.reload();
+      }
+      await page.getByRole('button', {name:'Issue 250 shares'}).click();
+      assert.equal(await page.locator('.register strong').innerText(), '4%');
+      await page.getByRole('button', {name:'Try the numbers'}).click();
+      await page.locator('.case-choices:visible').getByRole('button',{name:'1,000',exact:true}).click();
+      assert.equal(await page.locator('.case-reading output').innerText(), '2.5 %');
+      await page.locator('#case-answer').fill('5');
+      await page.getByRole('button', {name:'Check answer'}).click();
+      await page.getByText(/Try again. Divide your unchanged/).waitFor();
+      await page.locator('#case-answer').fill('2.5');
+      await page.getByRole('button', {name:'Check answer'}).click();
+      await page.getByText(/Correct. 2.5/).waitFor();
+      await page.getByLabel('Browse lessons').selectOption('8');
+      await page.getByText('Nifty 50 · 4 June 2024', {exact:true}).waitFor();
+      await page.getByLabel('Browse lessons').selectOption('greeks');
+      await page.getByRole('heading', {name:'Why an option premium changes'}).waitFor();
+      await page.getByRole('button', {name:'Calls, puts and premium',exact:true}).click();
+      await page.getByRole('heading', {name:'Calls, puts and premium'}).waitFor();
+      await page.locator('#evidence summary').click();
+      assert((await page.locator('#evidence a').first().getAttribute('href')).includes('/varsity/chapter/'));
       await page.getByLabel('Browse lessons').selectOption('3');
       await page.locator('#panel').getByText(/If sellers offer 3 shares/).waitFor();
       await page.getByLabel('Browse lessons').selectOption('');

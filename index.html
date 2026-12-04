@@ -11,14 +11,22 @@
 <button id="zoom-in" aria-label="Zoom in">+</button><button id="zoom-out" aria-label="Zoom out">−</button>
 <button id="overview">Overview</button><label><input id="follow" type="checkbox" checked> Follow</label>
 <label><input id="labels" type="checkbox" checked> Labels</label></div>
-<details id="panel" open>
-<summary>Trading concepts <span id="progress">0 / 12</span></summary>
+<details id="panel" data-view="lesson" open>
+<summary>Trading concepts <span id="progress">1 / 33</span></summary>
 <div class="guide">
 <label class="jump lesson-picker">Browse lessons <select id="jump"><option value="">Follow my order</option></select></label>
-<p class="eyebrow" id="tag">GUIDED JOURNEY</p><h2 id="station">Follow a trade through the city</h2>
-<p id="description">Send an order for shares in a fictional company, then follow it from the marketplace to settlement.</p>
+<p class="eyebrow" id="tag">Market Square</p><h2 id="station" tabindex="-1">Shares and ownership</h2>
+<div class="guide-switch" role="group" aria-label="Station guide views">
+<button data-view="lesson" aria-pressed="true">Lesson</button><button data-view="practice" aria-pressed="false">Practice</button><button data-view="order" aria-pressed="false">Your order</button></div>
+<section id="study-view" aria-label="Lesson">
+<p id="description"></p><div id="lesson-figure"></div><p id="mechanism"></p>
+<p class="worked" id="worked"></p><details id="boundary"><summary>Where the example stops</summary><p></p></details>
+<button id="try-lesson" class="study-action">Try the numbers <span aria-hidden="true">→</span></button>
+<div id="connections"></div><details id="evidence"><summary>Sources for this lesson</summary><ul></ul></details>
+</section><section id="practice-view" aria-label="Lesson practice" hidden></section>
+<section id="order-view" aria-label="Current order" hidden>
+<p id="order-lesson"></p>
 <button id="replay-action" hidden>Replay station action</button>
-<p class="worked" id="worked"></p>
 <section id="workbench" aria-label="Trading activity"></section>
 <progress id="reading" max="1" value="0" hidden aria-label="Reading time remaining"></progress>
 <p id="activity" role="status"></p>
@@ -26,8 +34,8 @@
 <select id="guess"><option value="">Make a prediction</option><option value="yes">Yes</option><option value="no">No</option></select></div>
 <details><summary>Order details</summary><dl id="metrics"></dl></details><canvas id="chart" width="300" height="84" hidden aria-label="Candlesticks calculated from executed trades"></canvas>
 <button id="cancel" hidden>Cancel resting balance</button>
-<div id="related"></div>
-<details id="history"><summary>Event history</summary><ol id="events"></ol></details>
+
+<details id="history"><summary>Event history</summary><ol id="events"></ol></details></section>
 </div></details>
 <nav id="controls" aria-label="Simulation controls"><button id="play">Start journey</button><button id="step">Next station</button>
 <button id="reset">Reset tour</button><label>Speed <select id="speed"><option value="0.5">0.5×</option><option selected value="1">1×</option><option value="2">2×</option><option value="4">4×</option><option value="8">8×</option></select></label>
@@ -35,13 +43,13 @@
 </main>
 <dialog id="about-dialog">
 <form method="dialog"><button class="close">Close</button></form>
-<h2>How much of it is real</h2>
+<h2>About MarketWorks</h2>
 <p><strong>Computed.</strong> The exchange matches by price and time, charges rounded per-fill fees, and produces fills, candles, marked P&amp;L and settlement obligations.</p>
 <p><strong>Simplified.</strong> One long-only equity account, a small seeded order book and immediate gross settlement. Dealer quotes model OTC FX separately.</p>
 <p><strong>Assumed.</strong> Fictional price levels, order sizes, balances, fees and a simulated clock.</p>
 <p><strong>Illustrated.</strong> Buildings, roads and people show where operations belong in the story.</p>
 <p><strong>Limits.</strong> No live orders, exchange queue latency, corporate actions, regulatory margin rules or derivatives execution.</p>
-<p><a href="KNOWLEDGE.md">Curriculum and accuracy ledger</a> · <a href="MOTION.md">Animation fidelity ledger</a></p>
+<p><a href="CURRICULUM-AUDIT.md">Curriculum review and chapter map</a> · <a href="KNOWLEDGE.md">Market model and sources</a> · <a href="MOTION.md">Animation fidelity ledger</a></p>
 </dialog>
 <dialog id="lab-dialog">
 <form method="dialog"><button class="close">Close</button></form>
@@ -50,5 +58,5 @@
 <details><summary>OTC currency quotes</summary><p>Three fictional EUR/USD dealers quote different prices and sizes for the chosen quantity.</p><div id="dealers"></div></details>
 </dialog>
 <script src="js/iso.js"></script><script src="js/model.js"></script><script src="js/world.js"></script>
-<script src="js/sim.js"></script><script src="js/landmarks.js"></script><script src="js/workbench.js"></script><script src="js/machinery.js"></script><script src="js/render.js"></script><script src="js/concepts.js"></script><script src="js/ui.js"></script><script src="js/main.js"></script>
+<script src="js/sim.js"></script><script src="js/landmarks.js"></script><script src="js/workbench.js"></script><script src="js/machinery.js"></script><script src="js/render.js"></script><script src="js/concepts.js"></script><script src="js/study.js"></script><script src="js/ui.js"></script><script src="js/main.js"></script>
 </body></html>

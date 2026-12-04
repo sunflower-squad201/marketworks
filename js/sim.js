@@ -78,7 +78,7 @@
     state.travelTime=0;
     state.distance = World.route.cum[state.index+1];
     state.history.push(operations[state.index](state));
-    const body = World.stations[state.index].body+' '+Concepts[state.index].example;
+    const body = Curriculum.lessons[state.index].body + ' ' + Curriculum.lessons[state.index].example;
     state.wait = seen.has(state.index) ? 1.2 : Math.max(13, body.split(/\s+/).length / 3.8 + 4);
     state.wait=Math.max(state.wait,actionDuration());
     state.readTime = state.wait;

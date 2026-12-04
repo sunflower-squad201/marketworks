@@ -138,6 +138,22 @@
     const fill=s.result?.fills[Workbench.fillIndex];
     const showMatch=fill && selected===s.index && [6,11].includes(selected) && s.distance===World.route.cum[selected+1];
     const traders=[];
+    const exampleTrade = Study.registerTrade;
+    if (exampleTrade && selected <= 0 && UI.guideView === 'lesson') {
+      const square = World.stations[0];
+      const investor = {x:square.x + 8, y:square.y - 9};
+      const recipient = exampleTrade.fresh ?
+        {x:square.x - 43, y:square.y - 53} : {x:square.x - 42, y:square.y - 23};
+      const elapsed = camera.reduced ? 1 : Math.min(1, (performance.now() - exampleTrade.started) / 1050);
+      const t = elapsed * elapsed * (3 - 2 * elapsed);
+      for (const [from,to,paint,lane] of [[investor,recipient,'#e6a23f',0],[recipient,investor,'#f4efd7',5]]) {
+        const x = from.x + (to.x - from.x) * t;
+        const y = from.y + (to.y - from.y) * t + lane;
+        actors.push({depth:x+y+1,draw:c=>box(c,{x,y,w:6,d:4,h:2,z:7,color:paint})});
+      }
+      traders.push({...investor,label:'New investor',color:'#21655a'},
+        {...recipient,label:exampleTrade.fresh?'Harbor treasury':'Selling owner',color:'#855437'});
+    }
     if(showMatch){
       for(const [role,offset,color] of [['Buyer',-1,'#19665a'],['Seller',1,'#af5239']]){
         const x=van.x+offset*19,y=van.y-offset*19;

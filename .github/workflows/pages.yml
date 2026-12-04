@@ -24,11 +24,12 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: '22'
-      - run: node --test tests/model.test.cjs
+      - run: node scripts/knowledge.cjs --check
+      - run: node --test tests/*.test.cjs
       - uses: actions/configure-pages@v5
       - run: |
           mkdir public
-          cp -r index.html css js KNOWLEDGE.md MOTION.md public/
+          cp -r index.html css js KNOWLEDGE.md MOTION.md CURRICULUM-AUDIT.md REMAKE-REPORT.md public/
       - uses: actions/upload-pages-artifact@v3
         with:
           path: public
